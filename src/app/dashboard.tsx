@@ -6,15 +6,24 @@ import {
   View,
 } from "react-native";
 
-import { router, useLocalSearchParams } from "expo-router";
+import { useAuth } from "@/context/AuthContext";
+import { supabase } from "@/lib/supabase";
+import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { fetchExternalDeadlines } from "./program";
 import { TaskItem } from "./task";
 
 export default function Dashboard() {
-  const { name } = useLocalSearchParams();
+  const { user } = useAuth(); // <-- Ambil data user yang sedang login dari AuthContext
   const [tasks, setTasks] = useState<TaskItem[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
+
+  const displayName =
+    user?.user_metadata?.full_name || user?.email || "User";
+  // Fungsi Sign Out Supabase
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+  };
 
   useEffect(() => {
     fetchExternalDeadlines()
@@ -39,12 +48,12 @@ export default function Dashboard() {
           <Text style={styles.appName}>MyDeadline</Text>
           <TouchableOpacity
             style={styles.logoutButton}
-            onPress={() => router.replace("/")}
+            onPress={handleLogout}
           >
             <Text style={styles.logoutText}>Logout</Text>
           </TouchableOpacity>
         </View>
-        <Text style={styles.greeting}>Halo, {name || "User"} 👋</Text>
+        <Text style={styles.greeting}>Halo, {displayName} 👋</Text>
       </View>
 
       <ScrollView contentContainerStyle={styles.content}>

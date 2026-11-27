@@ -8,22 +8,22 @@ import {
 
 import { router } from "expo-router";
 import { useState } from "react";
+import { useAuth } from "../context/AuthContext";
 
-  export default function AddTask() {
-
+export default function AddTask() {
+  const { user } = useAuth();
   const [subject, setSubject] = useState("");
   const [title, setTitle] = useState("");
   const [deadline, setDeadline] = useState("");
+  const [saving, setSaving] = useState(false);
 
-  // 2. Fungsi simpan tugas
-  const handleSave = () => {
-    // Validasi: pastikan ketiga kolom tidak kosong
+  const handleSave = async () => {
     if (!subject.trim() || !title.trim() || !deadline.trim()) {
       alert("Mohon lengkapi semua kolom tugas!");
       return;
     }
 
-    // Kirim data tugas baru kembali ke dashboard
+
     router.navigate({
       pathname: "/dashboard",
       params: {
@@ -45,46 +45,46 @@ import { useState } from "react";
         Mata Kuliah
       </Text>
 
-<TextInput
-  style={styles.input}
-  placeholder="Contoh: Pemrograman Mobile"
-  value={subject}
-  onChangeText={setSubject}
-/>
+      <TextInput
+        style={styles.input}
+        placeholder="Contoh: Pemrograman Mobile"
+        value={subject}
+        onChangeText={setSubject}
+      />
 
 
       <Text style={styles.label}>
         Nama Tugas
       </Text>
 
-<TextInput
-  style={styles.input}
-  placeholder="Contoh: Membuat UI"
-  value={title}
-  onChangeText={setTitle}
-/>
+      <TextInput
+        style={styles.input}
+        placeholder="Contoh: Membuat UI"
+        value={title}
+        onChangeText={setTitle}
+      />
 
 
       <Text style={styles.label}>
         Deadline
       </Text>
 
-<TextInput
-  style={styles.input}
-  placeholder="Contoh: 20 Oktober 2026"
-  value={deadline}
-  onChangeText={setDeadline}
-/>
+      <TextInput
+        style={styles.input}
+        placeholder="Contoh: 20 Oktober 2026"
+        value={deadline}
+        onChangeText={setDeadline}
+      />
 
 
-<TouchableOpacity
-  style={styles.button}
-  onPress={handleSave}
->
-  <Text style={styles.buttonText}>
-    Simpan Tugas
-  </Text>
-</TouchableOpacity>
+      <TouchableOpacity
+        style={styles.button}
+        onPress={handleSave}
+      >
+        <Text style={styles.buttonText}>
+          Simpan Tugas
+        </Text>
+      </TouchableOpacity>
 
 
       <TouchableOpacity
