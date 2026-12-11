@@ -7,49 +7,26 @@ import {
 } from "react-native";
 
 import { useAuth } from "@/context/AuthContext";
+import { useTasks } from "@/context/TaskContext";
 import { supabase } from "@/lib/supabase";
 import { router } from "expo-router";
-import { useEffect, useState } from "react";
-import { fetchExternalDeadlines } from "./program";
-import { TaskItem } from "./task";
 
 export default function Dashboard() {
-  const { user } = useAuth(); // <-- Ambil data user yang sedang login dari AuthContext
-  const [tasks, setTasks] = useState<TaskItem[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
+  const { user } = useAuth();
+  const { tasks, finishTask } = useTasks();
 
-  const displayName =
-    user?.user_metadata?.full_name || user?.email || "User";
-  // Fungsi Sign Out Supabase
+  const displayName = user?.user_metadata?.full_name || user?.email || "User";
+
   const handleLogout = async () => {
     await supabase.auth.signOut();
   };
-
-  useEffect(() => {
-    fetchExternalDeadlines()
-      .then((data: any) => {
-        setTasks(data);
-        setLoading(false);
-      })
-      .catch((error) => {
-        console.error("Error:", error);
-        setLoading(false);
-      });
-  }, []);
-
-  function finishTask(id: number) {
-    setTasks(tasks.filter((task) => task.id !== id));
-  }
 
   return (
     <View style={styles.container}>
       <View style={styles.header}>
         <View style={styles.headerTop}>
           <Text style={styles.appName}>MyDeadline</Text>
-          <TouchableOpacity
-            style={styles.logoutButton}
-            onPress={handleLogout}
-          >
+          <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
             <Text style={styles.logoutText}>Logout</Text>
           </TouchableOpacity>
         </View>
@@ -57,38 +34,51 @@ export default function Dashboard() {
       </View>
 
       <ScrollView contentContainerStyle={styles.content}>
-        <Text style={styles.heading}>Tugas dari External API</Text>
+        <Text style={styles.heading}>Daftar Tugas</Text>
         <Text style={styles.description}>
-          Mengambil data langsung menggunakan fetch API!
+          Jangan sampai ada deadline yang terlewat!
         </Text>
-
-        {loading && (
-          <Text style={{ textAlign: "center", color: "#64748B", marginTop: 20 }}>
-            Memuat data dari API...
-          </Text>
-        )}
 
         {tasks.map((task) => (
           <View key={task.id} style={styles.taskCard}>
             <Text style={styles.subject}>{task.subject}</Text>
             <Text style={styles.taskTitle}>{task.title}</Text>
             <View style={styles.taskBottom}>
-              <Text style={styles.deadline}>📅 {task.deadline}</Text>
-              <TouchableOpacity
-                style={styles.finishButton}
-                onPress={() => finishTask(task.id)}
-              >
-                <Text style={styles.finishText}>Selesai</Text>
-              </TouchableOpacity>
+              <Text style={styles.deadline}>
+                📅 {task.deadline} {task.fileName ? "📎" : ""}{" "}
+                {task.imageUri ? "🖼️" : ""}
+              </Text>
+              <View style={styles.actionRow}>
+                <TouchableOpacity
+                  style={styles.detailButton}
+                  onPress={() =>
+                    router.push({
+                      pathname: "/task-detail",
+                      params: { id: String(task.id) },
+                    })
+                  }
+                >
+                  <Text style={styles.detailText}>Detail</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={styles.finishButton}
+                  onPress={() => finishTask(task.id)}
+                >
+                  <Text style={styles.finishText}>Selesai</Text>
+                </TouchableOpacity>
+              </View>
             </View>
           </View>
         ))}
 
-        {tasks.length === 0 && !loading && (
+        {tasks.length === 0 && (
           <View style={styles.emptyContainer}>
             <Text style={styles.emptyIcon}>🎉</Text>
-            <Text style={styles.emptyTitle}>Semua tugas selesai!</Text>
-            <Text style={styles.emptyText}>Tidak ada deadline dari API.</Text>
+            <Text style={styles.emptyTitle}>Belum ada tugas!</Text>
+            <Text style={styles.emptyText}>
+              Tekan tombol + Tambah Tugas di bawah untuk menambahkan deadline
+              baru.
+            </Text>
           </View>
         )}
 
@@ -144,7 +134,7 @@ const styles = StyleSheet.create({
   },
   content: {
     padding: 20,
-    paddingBottom: 40,
+    paddingBottom: 100,
   },
   heading: {
     fontSize: 26,
@@ -182,6 +172,22 @@ const styles = StyleSheet.create({
   deadline: {
     color: "#64748B",
     fontSize: 13,
+    flexShrink: 1,
+    marginRight: 8,
+  },
+  actionRow: {
+    flexDirection: "row",
+    gap: 8,
+  },
+  detailButton: {
+    backgroundColor: "#F1F5F9",
+    paddingVertical: 9,
+    paddingHorizontal: 14,
+    borderRadius: 10,
+  },
+  detailText: {
+    color: "#334155",
+    fontWeight: "bold",
   },
   finishButton: {
     backgroundColor: "#DBEAFE",
